@@ -99,3 +99,7 @@ The resulting models can be evaluated using the sampling and FID scripts from th
 ## Attribution
 
 The modified EDM files retain NVIDIA's [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) notices. Changes include subset selection options, DAO training and the directional loss.
+
+## Licensing
+
+The original trajectory analysis script, README text and project page source use [MIT + NO CLAUDE](docs/licenses/MITNC-1.0.txt). The modified NVIDIA EDM scripts use [CC BY-NC-SA 4.0](docs/licenses/CC-BY-NC-SA-4.0.txt). See [LICENSE](LICENSE) for the scope and exclusions.

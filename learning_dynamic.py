@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-MITNC-1.0
 """
 Trajectory (a,b,r) calculation over EDM training checkpoints.
 

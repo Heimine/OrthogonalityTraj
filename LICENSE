@@ -1,0 +1,18 @@
+OrthogonalityTraj licensing
+
+Copyright (c) 2026 The OrthogonalityTraj authors
+
+MIT + NO CLAUDE (LicenseRef-MITNC-1.0) covers learning_dynamic.py,
+the original README text, and the original HTML, CSS, JavaScript and
+prose of the project page. See docs/licenses/MITNC-1.0.txt.
+
+train.py and loss.py are modified from NVIDIA EDM (https://github.com/NVlabs/edm).
+Copyright (c) 2022 NVIDIA CORPORATION & AFFILIATES. Changes include DAO
+training options, subset controls and the directional loss. These files,
+including the modifications, are licensed under CC BY-NC-SA 4.0.
+See docs/licenses/CC-BY-NC-SA-4.0.txt.
+The MITNC restrictions do not apply to these files.
+
+The paper, figures, images and third-party materials are excluded from
+the above grants. Their respective owners retain their rights.
+The code download preserves the same per-file terms.

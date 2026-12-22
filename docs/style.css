@@ -34,3 +34,14 @@ pre { padding: 1.2rem; white-space: pre-wrap; overflow-wrap: anywhere; font-size
   h2 { font-size: 1.7rem }
   .lead { font-size: 1.1rem }
 }
+
+.theorem { border-left: 3px solid #137362; padding: 1rem 1.4rem; background: #f3f8f7 }
+.theorem h3, .theorem p:last-child { margin: 0 }
+.equation { text-align: center; font: 1.35rem Georgia, serif }
+figure { margin: 2rem 0 }
+.pairs { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem; text-align: center }
+.pairs img { margin: .7rem 0 }
+figcaption, footer { color: #455165; font-size: .96rem }
+footer { border-top: 1px solid #dbe2e9; padding-top: 1rem }
+footer a { color: #185c78 }
+@media(max-width: 650px) { .pairs { grid-template-columns: 1fr } }
