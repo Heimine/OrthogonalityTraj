@@ -4,6 +4,8 @@ Xiao Li<sup>*</sup>, Wendong Li<sup>*</sup>, Yi Ma, Peng Wang
 
 arXiv (forthcoming) · [OpenReview](https://openreview.net/forum?id=PGFldvKUqS) · [Project page](https://heimine.github.io/OrthogonalityTraj/)
 
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](https://github.com/the-shop/mitnc/blob/main/LICENSE)
+
 ## Official implementation of the ICLR 2027 paper
 
 ![The denoiser first approaches the population solution, then turns toward the empirical solution as memorization emerges.](docs/demo_updated.png)
