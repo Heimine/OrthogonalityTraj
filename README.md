@@ -1,14 +1,18 @@
 # Orthogonality of Generalization and Memorization Trajectories in Diffusion Models
 
-Xiao Li*, Wendong Li*, Yi Ma, Peng Wang · *Equal contribution
+Xiao Li<sup>*</sup>, Wendong Li<sup>*</sup>, Yi Ma, Peng Wang 
 
-[Arxiv](later) · [OpenReview](https://openreview.net/forum?id=PGFldvKUqS) · [Project page](https://heimine.github.io/OrthogonalityTraj/)
+arXiv (forthcoming) · [OpenReview](https://openreview.net/forum?id=PGFldvKUqS) · [Project page](https://heimine.github.io/OrthogonalityTraj/)
 
-This repository provides the EDM training, trajectory analysis and DAO training scripts for the paper.
+## Official implementation of the ICLR 2027 paper
+
+![The denoiser first approaches the population solution, then turns toward the empirical solution as memorization emerges.](docs/demo_updated.png)
+
+**Abstract.** *Diffusion models trained on limited data often generalize early in training and progressively memorize the training set. We characterize this transition through the geometry of denoiser outputs. We decompose the denoiser’s displacement along population and empirical directions that are orthogonal in expectation. Across synthetic and real-world datasets, the trajectory first approaches the population Bayes-optimal denoiser, then makes a sharp, nearly orthogonal turn toward the empirical Bayes-optimal denoiser as memorization emerges. An analysis of the output-space training kernel reveals substantially faster learning along the population direction. Motivated by this separation, we propose Direction-Aware Orthogonal (DAO) regularization, which selectively penalizes movement along the estimated empirical direction. Across four limited-data settings, DAO reduces final memorization by more than 90% relative to standard training and improves the best FID in every setting.*
 
 ## Setup
 
-Use a fresh checkout of [NVIDIA EDM](https://github.com/NVlabs/edm) and follow its environment and dataset preparation instructions. From this repository, run
+Follow the [NVIDIA EDM instructions](https://github.com/NVlabs/edm) to set up the environment and prepare the dataset. From the root of this repository, copy the training and analysis scripts into a fresh EDM checkout.
 
 ```bash
 git clone https://github.com/NVlabs/edm.git
@@ -18,24 +22,16 @@ cd edm
 mkdir -p learning_dynamic
 ```
 
-We also make one change to `training/dataset.py` for deterministic subset selection. We replace
+The baseline, DAO, and trajectory analysis must use the same training subset. To select the first `max_size` examples consistently, remove the shuffle in `training/dataset.py` and retain the indexing step.
 
-```python
-np.random.RandomState(random_seed % (1 << 31)).shuffle(self._raw_idx)
-self._raw_idx = np.sort(self._raw_idx[:max_size])
+```diff
+- np.random.RandomState(random_seed % (1 << 31)).shuffle(self._raw_idx)
+  self._raw_idx = np.sort(self._raw_idx[:max_size])
 ```
 
-with
+## Reproducing the training trajectory
 
-```python
-self._raw_idx = np.sort(self._raw_idx[:max_size])
-```
-
-This ensures the baseline, DAO and analysis scripts use the same first N examples. You can also use any other sampling method that keeps the training subset consistent across runs.
-
-## Reproducing the Orthogonal Training Trajectory
-
-First, train EDM on a subset of the training data. E.g, for CIFAR-10 with 2,048 training samples:
+Train an unconditional EDM on 2,048 CIFAR-10 images.
 
 ```bash
 torchrun --standalone --nproc_per_node=2 train.py \
@@ -48,7 +44,7 @@ torchrun --standalone --nproc_per_node=2 train.py \
     --max_size 2048
 ```
 
-Set `RUN_DIR` and `FULL_REF` to the run directory and full-data checkpoint. After training, use `learning_dynamic.py` to record and visualize the training trajectory:
+Set `RUN_DIR` to the training run directory and `FULL_REF` to an EDM checkpoint trained on the full dataset, such as `edm-cifar10-32x32-uncond-vp.pkl`. The analysis uses this checkpoint to approximate the population denoiser.
 
 ```bash
 python learning_dynamic.py \
@@ -62,11 +58,11 @@ python learning_dynamic.py \
     --out=learning_dynamic/trajectory_cifar10_sigma_p3.npz
 ```
 
-For trajectory analysis use a matching full-data EDM checkpoint, e.g. `edm-cifar10-32x32-uncond-vp.pkl`. Replace the example paths with your own.
+The script saves the trajectory coordinates and held-out loss to an NPZ file and plots the results.
 
 ## Training with DAO
 
-DAO uses an early checkpoint from the subset-trained baseline as the reference population model. So first train the baseline model on the same subset:
+DAO uses a frozen early checkpoint from the same training subset as its population reference. Below is an example of baseline training.
 
 ```bash
 torchrun --standalone --nproc_per_node=2 train.py \
@@ -79,9 +75,7 @@ torchrun --standalone --nproc_per_node=2 train.py \
     --max_size 2048
 ```
 
-Next, one will need to evaluate the saved checkpoints, either using the generation and evaluation scripts provided by EDM or by computing the held-out loss, and select the best early checkpoint before overfitting as the DAO reference model.
-
-Set `DAO_REF` to the selected early checkpoint path and train a fresh model with DAO.
+Select an early checkpoint before overfitting using FID or held-out denoising loss. Set `DAO_REF` to its path and train a new model from scratch with DAO.
 
 ```bash
 torchrun --standalone --nproc_per_node=2 train.py \
@@ -94,7 +88,7 @@ torchrun --standalone --nproc_per_node=2 train.py \
     --max_size 2048
 ```
 
-The resulting models can be evaluated using the sampling and FID scripts from the EDM repository or by following Appendix D.2.4 of the paper to calculate final memorization ratio.
+Use the EDM sampling and evaluation scripts to compute FID. For the final memorization ratio, follow the evaluation protocol in the paper’s appendix.
 
 ## Citation
 
@@ -104,8 +98,8 @@ If you find this work useful, please cite our paper.
 @inproceedings{li2026orthogonality,
   title = {Orthogonality of Generalization and Memorization Trajectories in Diffusion Models},
   author = {Li, Xiao and Li, Wendong and Ma, Yi and Wang, Peng},
-  booktitle={International Conference on Learning Representations},
-  year={2027},
+  booktitle = {International Conference on Learning Representations},
+  year = {2027},
 }
 ```
 
