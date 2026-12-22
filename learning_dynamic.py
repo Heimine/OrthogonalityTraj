@@ -196,22 +196,12 @@ def main():
     Bmat = torch.tensor([[ss, sr], [sr, rr]], dtype=torch.float64)
     Binv = torch.linalg.inv(Bmat)
 
-    # ---- optional held-out probes for e_B(t) ----------------------------------
-    heldout_noisy, fB_held = None, None
+    heldout_noisy = None
     if args.n_heldout > 0:
-        # x_held = load_images_from_zip(args.heldout_zip)[:args.n_heldout].to(device)
-        x_held = x_test
-        held_eps = torch.randn(x_held.shape, generator=g).to(device)
-        heldout_noisy = x_held + args.sigma * held_eps
-        heldout_clean = x_held
-        ref_net = load_net(args.ref_pkl, device)
-        fB_held = denoise(ref_net, heldout_noisy, args.sigma, args.batch)
-        del ref_net
-        print(f'held-out panel: {x_held.shape[0]} images')
+        held_eps = torch.randn(x_test.shape, generator=g).to(device)
+        heldout_noisy = x_test + args.sigma * held_eps
 
-    # ---- sweep -----------------------------------------------------------------
-    log = {'step': [], 'a': [], 'b': [], 'q_frac': [], 'h_norm': [],
-           'dist_fB': [], 'dist_fstar': [], 'eB_heldout': [], 'mse_test': []}
+    log = {'step': [], 'a': [], 'b': [], 'q_frac': [], 'h_norm': [], 'mse_test': []}
 
     for step, path in snaps:
         net = load_net(path, device)
@@ -227,20 +217,15 @@ def main():
         log['step'].append(step)
         log['a'].append(a); log['b'].append(b)
         log['q_frac'].append(q_frac); log['h_norm'].append(h2 ** 0.5)
-        log['dist_fB'].append(((pt - fB) ** 2).mean().item())
-        log['dist_fstar'].append(((pt - fstar) ** 2).mean().item())
 
         if heldout_noisy is not None:
             pt_h = denoise(net, heldout_noisy, args.sigma, args.batch)
-            log['eB_heldout'].append(((pt_h - fB_held) ** 2).mean().item())
-            log['mse_test'].append(((pt_h - heldout_clean) ** 2).mean().item()) 
+            log['mse_test'].append(((pt_h - x_test) ** 2).mean().item())
         else:
-            log['eB_heldout'].append(float('nan'))
-            log['mse_test'].append(float('nan')) 
+            log['mse_test'].append(float('nan'))
 
         del net
-        print(f'step {step:>8d}: a={a:+.3f}  b={b:+.3f}  q_frac={q_frac:.3f}  '
-              f'|p-fB|^2={log["dist_fB"][-1]:.5f}  |p-f*|^2={log["dist_fstar"][-1]:.5f}')
+        print(f'step {step:>8d}: a={a:+.3f}  b={b:+.3f}  q_frac={q_frac:.3f}')
 
     mse_test_arr = np.array(log['mse_test'])
     if np.isnan(mse_test_arr).all():
@@ -263,7 +248,8 @@ def main():
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
 
-    fig, axes = plt.subplots(1, 4, figsize=(21, 5))
+    panels = 3 if best_i is None else 4
+    fig, axes = plt.subplots(1, panels, figsize=(5.25 * panels, 5))
     st = log['step']
 
     ax = axes[0]
@@ -290,27 +276,19 @@ def main():
         axes[1].scatter([best_step], [log['b'][best_i]], marker='*', s=220,
                         facecolor='gold', edgecolor='black', zorder=6, label='min test loss')
 
-    axes[2].plot(st, log['dist_fB'], label='$\\|p_t-\\hat f_B\\|^2$')
-    axes[2].plot(st, log['dist_fstar'], label='$\\|p_t-f^*\\|^2$')
-    if not np.isnan(log['mse_test']).all():
-        axes[2].plot(st, log['mse_test'], label='test MSE (vs clean)', ls=':')
-    if not np.isnan(log['eB_heldout']).all():
-        axes[2].plot(st, log['eB_heldout'], label='held-out $e_B$', ls='--')
-    axes[2].set_xlabel('step'); axes[2].set_title('distances (probe MSE)'); axes[2].legend()
     if best_i is not None:
+        axes[2].plot(st, mse_test_arr)
+        axes[2].set(xlabel='step', title='Held-out test MSE')
         axes[2].axvline(best_step, color='gold', ls=':', lw=1.2, zorder=0)
-        for key in ['dist_fB', 'dist_fstar', 'mse_test', 'eB_heldout']:
-            y = log[key][best_i]
-            if not np.isnan(y):
-                axes[2].scatter([best_step], [y], marker='*', s=200,
-                                facecolor='gold', edgecolor='black', zorder=6)
+        axes[2].scatter([best_step], [mse_test_arr[best_i]], marker='*', s=200,
+                        facecolor='gold', edgecolor='black', zorder=6)
 
-    axes[3].plot(st, log['q_frac'], color='tab:red')
-    axes[3].set_xlabel('step'); axes[3].set_ylim(0, 1)
-    axes[3].set_title('$\\|q_t\\|^2/\\|h_t\\|^2$ (out-of-plane fraction)')
+    axes[-1].plot(st, log['q_frac'], color='tab:red')
+    axes[-1].set_xlabel('step'); axes[-1].set_ylim(0, 1)
+    axes[-1].set_title('$\\|q_t\\|^2/\\|h_t\\|^2$ (out-of-plane fraction)')
     if best_i is not None:
-        axes[3].axvline(best_step, color='gold', ls=':', lw=1.2, zorder=0)
-        axes[3].scatter([best_step], [log['q_frac'][best_i]], marker='*', s=220,
+        axes[-1].axvline(best_step, color='gold', ls=':', lw=1.2, zorder=0)
+        axes[-1].scatter([best_step], [log['q_frac'][best_i]], marker='*', s=220,
                         facecolor='gold', edgecolor='black', zorder=6)
 
     plt.tight_layout()

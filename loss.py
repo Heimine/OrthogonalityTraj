@@ -5,6 +5,9 @@
 # You should have received a copy of the license along with this
 # work. If not, see http://creativecommons.org/licenses/by-nc-sa/4.0/
 
+# DAO regularization implementation
+# Copyright (c) 2026 OrthogonalityTraj authors.
+
 """Loss functions used in the paper
 "Elucidating the Design Space of Diffusion-Based Generative Models"."""
 

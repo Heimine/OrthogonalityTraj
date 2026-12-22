@@ -4,7 +4,7 @@ Xiao Li*, Wendong Li*, Yi Ma, Peng Wang · *Equal contribution
 
 [Paper](docs/paper.pdf) · [Project page source](docs/index.html)
 
-This repository provides the EDM training and trajectory analysis scripts for the paper. DAO uses an early checkpoint to penalize motion toward the empirical denoiser. The code archive contains the scripts and these instructions. The paper and page are available in the full repository.
+This repository provides the EDM training, trajectory analysis and DAO training scripts for the paper.
 
 ## Setup
 
@@ -31,7 +31,7 @@ with
 self._raw_idx = np.sort(self._raw_idx[:max_size])
 ```
 
-This ensures the baseline, DAO and analysis scripts use the same first N examples. Use the same dataset ZIP across runs.
+This ensures the baseline, DAO and analysis scripts use the same first N examples. You can also use any other sampling method that keeps the training subset consistent across runs.
 
 ## Reproducing the Orthogonal Training Trajectory
 
@@ -96,10 +96,19 @@ torchrun --standalone --nproc_per_node=2 train.py \
 
 The resulting models can be evaluated using the sampling and FID scripts from the EDM repository or by following Appendix D.2.4 of the paper to calculate final memorization ratio.
 
-## Attribution
+## Citation
 
-The modified EDM files retain NVIDIA's [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) notices. Changes include subset selection options, DAO training and the directional loss.
+If you find this work useful, please cite our paper.
+
+```bibtex
+@inproceedings{liorthogonality2026,
+  title = {Orthogonality of Generalization and Memorization Trajectories in Diffusion Models},
+  author = {Li, Xiao and Li, Wendong and Ma, Yi and Wang, Peng},
+  booktitle={The Fifteenth International Conference on Learning Representations},
+  year={2027},
+}
+```
 
 ## Licensing
 
-The original trajectory analysis script, README text and project page source use [MIT + NO CLAUDE](docs/licenses/MITNC-1.0.txt). The modified NVIDIA EDM scripts use [CC BY-NC-SA 4.0](docs/licenses/CC-BY-NC-SA-4.0.txt). See [LICENSE](LICENSE) for the scope and exclusions.
+[MITNC-1.0](LICENSE) · EDM adaptations retain CC BY-NC-SA 4.0.
