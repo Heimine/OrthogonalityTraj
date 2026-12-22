@@ -5,7 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Orthogonality of Generalization and Memorization Trajectories in Diffusion Models</title>
 <meta name="description" content="A nearly right-angle turn in diffusion training reveals the onset of memorization and motivates Direction-Aware Orthogonal regularization.">
+<link rel="icon" href="favicon.ico">
+<link rel="stylesheet" href="katex/katex.min.css">
 <link rel="stylesheet" href="style.css">
+<script defer src="katex/katex.min.js"></script>
+<script defer src="katex/auto-render.min.js"></script>
 </head>
 <body>
 <header>
@@ -13,14 +17,22 @@
 <p class="authors">Xiao Li<sup>1*</sup> &nbsp; Wendong Li<sup>2*</sup> &nbsp; Yi Ma<sup>1,3</sup> &nbsp; Peng Wang<sup>2</sup></p>
 <p class="aff"><sup>1</sup> University of Hong Kong &nbsp; <sup>2</sup> University of Macau &nbsp; <sup>3</sup> University of California, Berkeley</p>
 <small>* Equal contribution</small>
-<nav><a href="paper.pdf">Paper (PDF)</a><a href="code.zip" download>Code (ZIP)</a><a href="#citation">BibTeX</a></nav>
+<nav aria-label="Paper resources">
+<a href="https://arxiv.org/search/?query=Orthogonality%20of%20Generalization%20and%20Memorization%20Trajectories%20in%20Diffusion%20Models&amp;searchtype=title" title="Search arXiv by title"><img src="file-lines.svg" alt="">arXiv</a>
+<a href="https://openreview.net/forum?id=PGFldvKUqS"><img src="book-open.svg" alt="">OpenReview</a>
+<a href="https://github.com/Heimine/OrthogonalityTraj/"><img src="github.svg" alt="">Code</a>
+<a href="#citation"><img src="quote-left.svg" alt="">BibTeX</a>
+</nav>
 </header>
 <main>
-<p class="lead">When does a diffusion model start memorizing? Across six datasets, the denoiser first moves toward the population solution, then takes a nearly right-angle turn toward the training samples.</p>
+<section class="lead">
+  <h2>How does a diffusion model transition from generalization to memorization?</h2>
+  <p>Across various settings, we uncover a uniform geometric pattern: the denoiser initially approaches the <em>population optimum</em> before making a <strong>sharp, nearly orthogonal turn</strong> toward the <em>empirical optimum</em> as memorization emerges.</p>
+</section>
 <a href="demo_updated.png"><img src="demo_updated.png" alt="The denoiser displacement splits into population, empirical and residual components. The training path moves right, then up."></a>
 <section>
-<h2>Tracing the turn</h2>
-<p>Each point represents a training checkpoint. Moving right means learning structure shared across the population. Moving up means fitting the particular examples in the training set. The lower plot tracks how much of the movement falls outside these two directions.</p>
+<h2>Tracing the learning trajectory</h2>
+<p>Each point represents a training checkpoint. Moving right along the \(a\)-axis means learning structure shared across the population. Moving up along the \(b\)-axis means fitting the particular examples in the training set. The lower plot tracks how much of the movement falls outside these two directions.</p>
 <div class="explore">
 <div><label for="dataset">Model and dataset</label>
 <select id="dataset">
@@ -38,33 +50,46 @@
 </section>
 <section>
 <h2>Why does population learning come first?</h2>
-<p>The denoiser that best predicts clean images from noisy ones depends on which images we average over. The <strong>population denoiser</strong> averages over the underlying distribution. The <strong>empirical denoiser</strong> averages over the finite training set. Their difference defines the empirical direction.</p>
-<p>The direction from initialization to the population denoiser is orthogonal to the empirical direction in expectation over random training sets. This tells us how the axes are related. To understand why training follows one axis first, we study gradient flow in a two-layer SiLU network trained on a symmetric mixture of two Gaussians at a fixed noise level.</p>
+<p>We study a two-layer SiLU denoiser trained by gradient flow on a symmetric mixture of two Gaussians.</p>
 <div class="theorem">
-<h3>First phase of training · informal theorem</h3>
-<p>Let <i>a</i> measure progress toward the population denoiser and <i>b</i> measure movement along the empirical direction. The network starts at (0, 0), and the population target is (1, 0).</p>
-<p>For bounded mixture means and sufficiently large dimension, width and sample size under the theorem’s joint scaling conditions, the following holds with high probability over the data and initialization. The normalized squared error to the population denoiser first reaches a small threshold <i>h</i> by time <i>C/h</i>. At that point, <i>a</i> is within <i>C√h</i> of 1. At every positive time through this point, the coordinates satisfy</p>
-<p class="equation"><i>a</i> &gt; 0 &nbsp; and &nbsp; |<i>b</i>| ≤ <i>Cν</i> min{<i>a</i>, √<i>h</i>}.</p>
-<p>Here <i>C</i> depends only on the noise level and the bound on the mixture means. Choosing a smaller <i>ν</i> tightens the bound and requires more samples.</p>
+<h3>First phase of training <span>Informal theorem</span></h3>
+<p>Under suitable conditions on dimension, width and sample size, the denoiser approaches the population target \((1,0)\) with high probability. The empirical coordinate \(b_\tau\) stays small as the population coordinate \(a_\tau\) approaches \(1\).</p>
+<div class="bounds">
+<div>Throughout the first phase
+\[ |b_\tau| \le C\nu \min\{a_\tau,\sqrt{h}\} \]
 </div>
-<p>The network can approximate the population denoiser using a nearly linear map. Meanwhile, the contributions of individual examples to the empirical part of the gradient largely cancel. At initialization, the ratio of empirical to population spectral rates is bounded by the network width divided by the sample size, up to a constant and a logarithmic factor.</p>
+<div>When the error first reaches \(h\)
+\[ |1-a_{T_h}| \le C\sqrt{h} \]
+</div>
+</div>
+<details><summary>Conditions and time bound</summary>
+<p>At fixed noise level and bounded mixture means, the result holds for sufficiently small positive \(h\) and \(\nu\) under joint lower bounds on dimension, network width and sample size. Let \(T_h\) be the first time the normalized squared error to the population denoiser reaches \(h\). Then \(0 &lt; T_h \le C/h\). The constant \(C\) depends only on the noise level and the bound on the means. Smaller \(\nu\) requires more training samples.</p></details>
+</div>
+
 </section>
 <section>
 <h2>Reducing memorization with DAO</h2>
-<div class="method"><p>Direction-Aware Orthogonal regularization (DAO) uses an early checkpoint as a reference. We freeze this checkpoint and train a new model on the same data. DAO penalizes the part of the denoiser’s movement that points toward the empirical solution, leaving it free to move in other directions.</p>
-<a href="DAO_demo.png"><img src="DAO_demo.png" alt="DAO penalizes the positive projection onto the estimated empirical direction."></a></div>
+<p>The population and empirical directions are orthogonal in expectation. This geometry suggests that we can suppress empirical fitting while largely preserving population learning.</p>
+<p><strong>Direction-Aware Orthogonal regularization (DAO)</strong> penalizes the positive projection of each sample’s denoiser displacement onto the estimated empirical direction. We use an early checkpoint trained on the same limited dataset as a surrogate for the population denoiser. We freeze this reference and train a new model from scratch with DAO.</p>
+<figure>
+<div class="pairs dynamics">
+<a href="DAO_demo.png"><img src="DAO_demo.png" alt="DAO penalizes the positive projection onto the estimated empirical direction."></a>
+<a href="ffhq-test-loss.png"><img src="ffhq-test-loss.png" alt="FFHQ training trajectories and test loss. DAO slows growth in b while a follows nearly the same path as standard training."></a>
+</div>
+<figcaption>On 2,048 FFHQ images, DAO slows the growth of \(b_k\) while leaving the progression of \(a_k\) nearly unchanged. In this run, test loss rises under prolonged standard training and continues to decrease slightly with DAO.</figcaption>
+</figure>
 <figure>
 <h3>Generated faces and their closest training images</h3>
 <div class="pairs">
-<div><strong>Standard training</strong><a href="ffhq-baseline.png"><img loading="lazy" src="ffhq-baseline.png" alt="Standard EDM samples paired with training images. Red boxes mark several potential copies."></a></div>
-<div><strong>Training with DAO</strong><a href="ffhq-dao.png"><img loading="lazy" src="ffhq-dao.png" alt="DAO samples paired with training images. No pairs in this grid were flagged."></a></div>
+<div><strong>Standard training</strong><a href="ffhq-baseline.webp"><img loading="lazy" src="ffhq-baseline.webp" alt="Standard EDM samples paired with training images. Red boxes mark several potential copies."></a></div>
+<div><strong>Training with DAO</strong><a href="ffhq-dao.webp"><img loading="lazy" src="ffhq-dao.webp" alt="DAO samples paired with training images. No pairs in this grid were flagged."></a></div>
 </div>
-<figcaption>Both models trained on the same 2,048 FFHQ images. We sampled their final checkpoints with identical latent codes. In each panel, match a generated face in the left grid to the training image in the same position in the right grid. Red boxes flag potential copies where the nearest distance is less than 70% of the second-nearest distance. Several standard samples meet this criterion, and none of the DAO samples shown here do.</figcaption>
+<figcaption>Both models trained on the same 2,048 FFHQ images. We sampled their final checkpoints with identical latent codes. In each panel, match a generated face in the left grid to the training image in the same position in the right grid. Red boxes flag potential copies where the nearest distance is less than 70% of the second-nearest distance.</figcaption>
 </figure>
 <h2>Results</h2>
-<p>DAO reduced final memorization by more than 90% relative to standard EDM training in all four settings. It also improved the best FID reached during training.</p>
+<p>DAO reduced final memorization by more than 90% relative to standard EDM training in all four settings. It also improved the best FID reached before memorization.</p>
 <div class="scroll"><table>
-<thead><tr><th rowspan="2">Dataset</th><th rowspan="2">Samples</th><th colspan="2">Best FID ↓</th><th colspan="2">Final memorization ↓</th></tr>
+<thead><tr><th rowspan="2">Dataset</th><th rowspan="2">Samples</th><th colspan="2">Best FID \(\downarrow\)</th><th colspan="2">Final memorization \(\downarrow\)</th></tr>
 <tr><th>EDM</th><th>DAO</th><th>EDM</th><th>DAO</th></tr></thead>
 <tbody>
 <tr><th>FFHQ</th><td>1,024</td><td>17.36</td><td>12.71</td><td>81.64%</td><td>0.56%</td></tr>
@@ -76,15 +101,19 @@
 </section>
 <section id="citation">
 <h2>BibTeX</h2>
-<pre>@misc{liOrthogonality,
+<pre>@inproceedings{li2026orthogonality,
   title = {Orthogonality of Generalization and Memorization Trajectories in Diffusion Models},
   author = {Li, Xiao and Li, Wendong and Ma, Yi and Wang, Peng},
-  note = {Manuscript}
+  booktitle={International Conference on Learning Representations},
+  year={2027},
 }</pre>
 </section>
-<footer>Original page text and source © 2026 OrthogonalityTraj authors · <a href="https://github.com/Heimine/OrthogonalityTraj/blob/main/LICENSE">MITNC-1.0</a></footer>
+<footer>© 2026 Xiao Li. Licensed under <a href="https://github.com/the-shop/mitnc">MITNC-1.0</a>.</footer>
 </main>
 <script>
+document.addEventListener('DOMContentLoaded', () => {
+  renderMathInElement(document.querySelector('main'));
+});
 const dataset = document.querySelector('#dataset');
 const plot = document.querySelector('#plot');
 function updatePlot() {

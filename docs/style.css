@@ -13,12 +13,29 @@ nav { display: flex; justify-content: center; flex-wrap: wrap; gap: .6rem; margi
 nav a { background: #202b40; color: white; text-decoration: none; border-radius: 2rem; padding: .52rem 1.25rem; font-size: 1rem }
 nav a:hover { background: #137362 }
 main { width: min(92%, 920px); margin: auto auto 5rem }
-.lead { text-align: center; font-size: 1.25rem; max-width: 810px; margin: 0 auto 2rem; text-wrap: balance }
+.lead {
+  max-width: 810px;
+  margin: 0 auto 2rem;
+  padding-top: 1.8rem;
+  border-top: 1px solid #dbe2e9;
+  text-align: center;
+  text-wrap: balance;
+}
+.lead h2 {
+  max-width: 36ch;
+  margin: 0 auto 1rem;
+  font: 500 clamp(1.55rem, 3.2vw, 2.15rem)/1.2 Georgia, serif;
+  letter-spacing: -.025em;
+}
+.lead p { margin: 0; color: #435064; font-size: clamp(1.05rem, 1.8vw, 1.18rem) }
+.lead em, .lead strong { font-weight: 600 }
+.lead em:last-of-type { color: #b74242 }
+.lead strong { color: #1b2434 }
 img { width: 100%; display: block }
 section { margin: 3rem auto; max-width: 840px }
 h2 { font-size: 2rem; margin: 1.4rem 0 1rem }
-.explore,.method { display: grid; grid-template-columns: 2fr 3fr; align-items: center; gap: 2rem }
-.method { grid-template-columns: 1fr 1fr }
+.explore { display: grid; grid-template-columns: 2fr 3fr; align-items: center; gap: 2rem }
+
 label { display: block; font-weight: 600 }
 select { font: inherit; font-size: 1rem; padding: .55rem; width: 100%; color: inherit; background: white; border: 1px solid #aebdca; border-radius: .4rem }
 .scroll { overflow: auto }
@@ -29,15 +46,13 @@ thead,pre { background: #f2f6f9 }
 pre { padding: 1.2rem; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .93rem }
 @media(max-width: 700px) {
   header { padding-top: 2rem }
-  .explore,.method { display: block }
+  .explore { display: block }
   nav a { padding: .5rem .8rem }
   h2 { font-size: 1.7rem }
-  .lead { font-size: 1.1rem }
+  .lead { padding-top: 1.3rem; margin-bottom: 1.5rem }
+  .lead p { text-wrap: pretty }
 }
 
-.theorem { border-left: 3px solid #137362; padding: 1rem 1.4rem; background: #f3f8f7 }
-.theorem h3, .theorem p:last-child { margin: 0 }
-.equation { text-align: center; font: 1.35rem Georgia, serif }
 figure { margin: 2rem 0 }
 .pairs { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem; text-align: center }
 .pairs img { margin: .7rem 0 }
@@ -45,3 +60,42 @@ figcaption, footer { color: #455165; font-size: .96rem }
 footer { border-top: 1px solid #dbe2e9; padding-top: 1rem }
 footer a { color: #185c78 }
 @media(max-width: 650px) { .pairs { grid-template-columns: 1fr } }
+
+nav a { display: inline-flex; align-items: center; gap: .5rem }
+nav img { width: 1.15rem; height: 1.15rem }
+nav a:has(img) { background: white; color: #202b40; border: 1px solid #bbc5cf }
+nav a:has(img):hover { background: #edf4f7 }
+main .katex { font-size: 1.08em }
+.theorem {
+  margin: 1.6rem 0;
+  padding: clamp(1rem, 3vw, 2rem);
+  border: 1px solid #d3e6e1;
+  border-radius: 1rem;
+  background: linear-gradient(120deg, #f0f8f5, #f8fbfa);
+}
+.theorem h3 { margin: 0; font: 600 1.45rem/1.3 Georgia, serif; color: #114d43 }
+.theorem h3 span { font: 500 .94rem/1.5 Inter, sans-serif; color: #506862; margin-left: .7rem }
+.bounds {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  align-items: center;
+  background: white;
+  border: 1px solid #deebe7;
+  border-radius: .7rem;
+  padding: 1.2rem 0;
+  text-align: center;
+  color: #465c58;
+  font-size: .95rem;
+}
+.bounds > div + div { border-left: 1px solid #dce9e5 }
+.bounds .katex-display { margin: .7rem 0 0; color: #105f51; font-size: clamp(.95rem, 2.2vw, 1.24rem) }
+summary { cursor: pointer; color: #105f51; font-size: 1rem; margin-top: 1rem }
+details p { margin-bottom: 0 }
+.dynamics { align-items: center }
+@media(max-width: 700px) {
+  .bounds { grid-template-columns: 100%; padding: 0 }
+  .bounds > div { padding: 1rem 0 }
+  .bounds > div + div { border-left: 0; border-top: 1px solid #dce9e5 }
+  .theorem h3 span { display: block; margin: .25rem 0 0 }
+  .bounds .katex-display { font-size: clamp(.85rem, 4.5vw, 1.15rem) }
+}

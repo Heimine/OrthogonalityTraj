@@ -2,7 +2,7 @@
 
 Xiao Li*, Wendong Li*, Yi Ma, Peng Wang · *Equal contribution
 
-[Paper](docs/paper.pdf) · [Project page source](docs/index.html)
+[Arxiv](later) · [OpenReview](https://openreview.net/forum?id=PGFldvKUqS) · [Project page](https://heimine.github.io/OrthogonalityTraj/)
 
 This repository provides the EDM training, trajectory analysis and DAO training scripts for the paper.
 
@@ -101,14 +101,14 @@ The resulting models can be evaluated using the sampling and FID scripts from th
 If you find this work useful, please cite our paper.
 
 ```bibtex
-@inproceedings{liorthogonality2026,
+@inproceedings{li2026orthogonality,
   title = {Orthogonality of Generalization and Memorization Trajectories in Diffusion Models},
   author = {Li, Xiao and Li, Wendong and Ma, Yi and Wang, Peng},
-  booktitle={The Fifteenth International Conference on Learning Representations},
+  booktitle={International Conference on Learning Representations},
   year={2027},
 }
 ```
 
 ## Licensing
 
-[MITNC-1.0](LICENSE) · EDM adaptations retain CC BY-NC-SA 4.0.
+Licensed under [MITNC-1.0](LICENSE) · EDM adaptations retain CC BY-NC-SA 4.0.
