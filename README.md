@@ -1,6 +1,6 @@
 # Orthogonality of Generalization and Memorization Trajectories in Diffusion Models
 
-Xiao Li<sup>*</sup>, Wendong Li<sup>*</sup>, Yi Ma, Peng Wang 
+[Xiao Li](https://heimine.github.io/)<sup>*</sup>, [Wendong Li](https://scholar.google.se/citations?user=Cj34UPEAAAAJ&hl=en)<sup>*</sup>, [Yi Ma](https://people.eecs.berkeley.edu/~yima/), [Peng Wang](https://peng8wang.github.io/)
 
 arXiv (forthcoming) · [OpenReview](https://openreview.net/forum?id=PGFldvKUqS) · [Project page](https://heimine.github.io/OrthogonalityTraj/)
 
