@@ -34,7 +34,7 @@ main { width: min(92%, 920px); margin: auto auto 5rem }
 img { width: 100%; display: block }
 section { margin: 3rem auto; max-width: 840px }
 h2 { font-size: 2rem; margin: 1.4rem 0 1rem }
-.explore { display: grid; grid-template-columns: 2fr 3fr; align-items: center; gap: 2rem }
+.explore { display: grid; grid-template-columns: minmax(0,2fr) minmax(0,3fr); align-items: center; gap: 2rem }
 
 label { display: block; font-weight: 600 }
 select { font: inherit; font-size: 1rem; padding: .55rem; width: 100%; color: inherit; background: white; border: 1px solid #aebdca; border-radius: .4rem }
@@ -99,3 +99,13 @@ details p { margin-bottom: 0 }
   .theorem h3 span { display: block; margin: .25rem 0 0 }
   .bounds .katex-display { font-size: clamp(.85rem, 4.5vw, 1.15rem) }
 }
+
+#trace { width:100%; display:block; font:15px Arial,sans-serif; fill:#455165 }
+#plot[hidden] { display:none }
+#progress { width:100%; margin:0; height:36px; accent-color:#137362; cursor:pointer }
+#stamp, #values { font-variant-numeric:tabular-nums; font-weight:600 }
+.buttons { display:flex; gap:.5rem }
+.buttons button { font:inherit; font-size:.96rem; padding:.4rem .8rem; background:white; border:1px solid #137362; border-radius:.5rem; color:#137362; cursor:pointer }
+#play { background:#137362; color:white; min-width:5rem }
+#values, #controls small { display:block; margin:.7rem 0; font-size:.94rem }
+#full { font-size:.95rem; color:#185c78 }

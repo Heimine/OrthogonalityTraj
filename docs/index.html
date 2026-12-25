@@ -36,16 +36,25 @@
 <div class="explore">
 <div><label for="dataset">Model and dataset</label>
 <select id="dataset">
-<option value="MOG">MLP · Gaussian mixture (256)</option>
-<option value="CELEBA4096">DDPM · CelebA (4,096)</option>
-<option value="ImageNet5000">JiT · ImageNet (5,000)</option>
-<option value="CIFAR2048">EDM · CIFAR-10 (2,048)</option>
-<option value="FFHQ2048">EDM · FFHQ (2,048)</option>
-<option value="AFHQ2048">EDM · AFHQ (2,048)</option>
+<option value="MOG">MLP · Gaussian mixture (N=256)</option>
+<option value="CELEBA4096">DDPM · CelebA (N=4096)</option>
+<option value="ImageNet5000">JiT · ImageNet (N=5000)</option>
+<option value="CIFAR2048">EDM · CIFAR-10 (N=2048)</option>
+<option value="FFHQ2048">EDM · FFHQ (N=2048)</option>
+<option value="AFHQ2048">EDM · AFHQ (N=2048)</option>
 </select>
-<p>The star marks the checkpoint with the lowest test loss. Follow the points beyond the star to see how the model changes as training continues.</p>
+<p>Drag the slider or press Play to trace both plots. The star marks the lowest test loss.</p>
+<div id="controls" hidden>
+<label for="progress" id="stamp">Training checkpoint</label>
+<input type="range" id="progress" min="0" step="1" aria-label="Training checkpoint">
+<div class="buttons"><button id="play">Play</button><button id="best">★ Best test loss</button></div>
+<output id="values" for="progress"></output>
+<small>Playback slows down early training so you can follow the turn.</small>
 </div>
-<a id="full" href="MOG_abr.png"><img id="plot" src="MOG_abr.png" alt="MLP trajectory on a Gaussian mixture"></a>
+<a id="full" href="MOG_abr.png">View original figure ↗</a>
+</div>
+<div><img id="plot" src="MOG_abr.png" alt="MLP trajectory on a Gaussian mixture">
+<canvas id="trace" role="img" aria-label="Projected trajectory and residual fraction at the selected checkpoint"></canvas></div>
 </div>
 </section>
 <section>
@@ -124,5 +133,7 @@ function updatePlot() {
 dataset.addEventListener('change', updatePlot);
 updatePlot();
 </script>
+<script src="checkpoints.js"></script>
+<script src="trajectory.js"></script>
 </body>
 </html>
